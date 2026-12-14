@@ -1,20 +1,21 @@
 # Migración Angular 15 → 18 — Estado actual
 
-> Última actualización: 13 mayo 2026
+> Última actualización: 14 diciembre 2026
 
 ## Repositorios y ramas
 
-| Repo | Ruta local | Rama | Estado |
-|------|-----------|------|--------|
-| **ontimize-web-ngx** (framework) | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx` | `migration/18.x.x` | ✅ Migrado |
-| **ontimize-web-ngx-extra-components** | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-extra-components` | `migration/18.x.x` | ✅ Migrado |
-| **ontimize-web-ngx-gallery** | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-gallery` | `migration/18.x.x` | ✅ Migrado |
-| **ontimize-web-ngx-playground** (demo) | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-playground` | `migration/18.x.x` | ✅ Migrado |
-| **ontimize-web-ngx-filemanager** | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-filemanager` | `migration/18.x.x` | 🔧 En progreso |
-| **ontimize-web-ngx-report** | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-report` | `migration/18.x.x` | ✅ Migrado |
-| **ontimize-web-ngx-charts** | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-charts` | `migration/18.x.x` | ✅ Migrado (28 abril 2026) |
-| **ontimize-web-ngx-map** | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-map` | `migration/18.x.x` | ✅ Migrado (28 abril 2026) |
-| **ontimize-web-ngx-quickstart** (demo) | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-quickstart` | `migration/18.x.x` | 🔧 En progreso |
+| Repo | Ruta local | Rama | Versión | Estado |
+|------|-----------|------|---------|--------|
+| **ontimize-web-ngx** (framework) | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx` | `migration/18.x.x` | `18.0.0-next.22` (npm `next`: next.21) | ✅ Migrado — sin mergear a `18.x.x` |
+| **ontimize-web-ngx-extra-components** | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-extra-components` | `migration/18.x.x` | `18.0.0-next.5` | ✅ Migrado |
+| **ontimize-web-ngx-gallery** | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-gallery` | `migration/18.x.x` | `18.0.0-next.0` | ✅ Migrado |
+| **ontimize-web-ngx-playground** (demo) | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-playground` | `migration/18.x.x` | — (`origin/18.x.x` ya con release 18.0.0) | ✅ Migrado |
+| **ontimize-web-ngx-filemanager** | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-filemanager` | `migration/18.x.x` | `18.0.0-next.0` | ✅ Migrado — falta merge de `origin/18.x.x` |
+| **ontimize-web-ngx-report** | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-report` | `migration/18.x.x` | `18.0.0-next.1` | ✅ Migrado |
+| **ontimize-web-ngx-charts** | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-charts` | `migration/18.x.x` | `18.0.0-next.1` | ✅ Migrado |
+| **ontimize-web-ngx-map** | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-map` | `migration/18.x.x` | `18.0.0-next.0` | ✅ Migrado — quedan 3 templates con `*ngIf`/`*ngFor` |
+| **ontimize-web-ngx-quickstart** (demo) | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-quickstart` | `18.x.x` | publicado `18.0.1` (15 sep 2026) | ✅ Migrado |
+| **docs** | `C:\work\ontimize-web-ngx\18.x.x\docs` | `18.x.x-develop` | — | ✅ Fases 1-14 de `PLAN.md` completadas |
 
 ## Versiones actuales en migration/18.x.x
 
@@ -23,7 +24,7 @@
 - **zone.js**: 0.14.10
 - **ng-packagr**: ^18.2.0
 - **Node.js**: v20.18.3 (usar `nvs use 20.18.3`, no nvm)
-- **Tests del framework**: 2277 specs, 0 fallos ✅ (13 abril 2026)
+- **Tests del framework**: 2279 specs, 0 fallos ✅ (agosto 2026). Fallo flaky conocido y preexistente: `OTablePaginatorComponent` (`Cannot access 'OTableComponent' before initialization`, ciclo `o-table-column-aggregate` ↔ `o-table`); pasa al repetir
 
 ---
 
@@ -46,13 +47,17 @@
 | Playground migrado | ✅ Completado | `3e47f22` (repo playground) |
 | Playground: control flow (`@if`/`@for`) | ✅ Completado | `8686e0b` (repo playground) |
 | `bootstrapApplication()` — ontimizePostBootstrap + OntimizeMatIconRegistry | ✅ Completado | `e7e1f664` |
-| Sub-paso 3.8: SCSS versioning (v15/v18) | ✅ Completado | `4a874b0c`, `a86070ed` |
+| Sub-paso 3.8: SCSS versioning (v15/v18) | ↩️ Revertido (tema único M3) | `4a874b0c`, `a86070ed` → revertido en `fdcb42da` |
 | **Material Symbols Outlined (icons v18)** | ✅ **Completado** | `017a2a75` |
 | **v18 theme: remove button overrides** | ✅ **Completado** | `017a2a75` |
 | **Playground PASO 6: Standalone bootstrap** | ✅ **Completado** | `232a4c0` (repo playground) |
 | **Sub-paso 3.9: MIGRATION_GUIDE.md** | ✅ **Completado** | `e2b6ad4a` |
 | **Sub-paso 3.2: Material M2→M3** | ✅ **Completado** | `fdcb42da`, `3ab884df`, `d2148328`, `1822c70b` (rama `theming/m3`) |
 | **Fix guards funcionales (NullInjectorError)** | ✅ **Completado** | `adc81ebf` |
+| Merge `theming/m3` → `migration/18.x.x` | ✅ Completado | `63265bf9` |
+| Sub-paso 3.10: desacoplo inputs ↔ `o-form` (`O_FORM_CONTEXT`) | ✅ Completado | `9367e530` |
+| Punto 4.3: Luxon como motor de fechas por defecto | ✅ Completado | 18.0.0-next.10 |
+| Integración hotfixes 15.9.1 / 15.9.2 | ✅ Completado | `8df4b993` (15.9.2) |
 
 ---
 
@@ -483,42 +488,43 @@ El framework (`theming/m3`) tiene errores de compilación preexistentes no relac
 
 ## PENDIENTE
 
-### 1. Addons en progreso
+El código de todos los repos está migrado. Lo que queda es cierre y release.
 
-| Addon | Ruta local | Rama actual | Plan |
-|-------|-----------|-------------|------|
-| `ontimize-web-ngx-filemanager` | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-filemanager` | `migration/18.x.x` | 🔧 En progreso |
-| `ontimize-web-ngx-quickstart` | `C:\work\ontimize-web-ngx\18.x.x\ontimize-web-ngx-quickstart` | `migration/18.x.x` | 🔧 En progreso |
+### 1. Decisión: input `row-height` (punto 3.11 del plan)
 
-#### Estrategia de ramas y PRs
+Hoy existe en la API pero es inerte (documentado así en docs §18 y en `MIGRATION_GUIDE.md` §3.5). Opciones:
+- **Deprecar** (`@deprecated` en `o-service-component.class.ts`) en 18 y eliminar en 19.
+- **Eliminar** ya: existe un worktree con el cambio (`.claude/worktrees/agent-a51f8ac42dd844230`, rama `worktree-agent-a51f8ac42dd844230`, base `81c0bfe2`, sin commitear). Rompe `o-data-view` (extra-components, `[row-height]` y `OTableGlobalConfig.rowHeight`) y `o-table-extended` (filemanager, `rowHeightObservable`), y obliga a actualizar docs §18.
 
-La rama `18.x.x` fue creada como huérfana en todos los repos. La cadena de PRs por repo es:
-- `migration/16.x.x` → `16.x.x`
-- `migration/17.x.x` → `17.x.x`
-- `migration/18.x.x` → `18.x.x`
+### 2. Cierre de addons
 
-Para el **filemanager**, dado que la migración está iniciándose ahora, se recomienda crear `16.x.x` y `17.x.x` desde `15.x.x` de forma incremental para mantener la historia limpia y las PRs navegables en GitHub.
+- **map**: migrar a `@if`/`@for` `o-map-layer`, `o-map-layer-group` y `o-map-workspace-layer`. Su `MIGRATION-STATUS.md` dice "standalone pendiente", pero ya está todo standalone.
+- **filemanager**: mergear `origin/18.x.x` (3 commits de base 16/17) en `migration/18.x.x` antes de abrir la PR, como se hizo en map y gallery.
+- **report**: verificar en runtime los parámetros de los informes.
+- Alinear la dependencia de los addons sobre el framework (gallery fija `18.0.0-next.1`; map y filemanager fijan `18.0.0-next.0` en el `package.json` raíz) una vez publicado next.22.
 
-#### Fixes en curso — filemanager (4-5 mayo 2026)
+### 3. Guía de migración
 
-| Commit | Fix | Descripción |
-|--------|-----|-------------|
-| `ed8189b` | `FolderNameDialogComponent` | `OFileManagerTranslatePipe` añadido a `providers[]` para permitir `inject()` fuera del template; `*ngIf` → `@if` en template |
-| `75ed528` | Control flow — todos los templates | `*ngIf`/`*ngFor`/`*ngSwitch` → `@if`/`@for`/`@switch` en 7 templates: `o-table-extended`, `o-filemanager-table`, `download-progress`, `upload-progress`, `o-file-input-extended`, `change-name-dialog`, `o-table-column-renderer-filetype` |
+- `MIGRATION_GUIDE.md` cubre hasta 18.0.0-next.10 (§20). Añadir lo relevante de next.11 → next.22, en especial el cambio de comportamiento de `o-form` en next.13 (`editable-detail` ya no fuerza `stayInRecordAfterEdit`).
+- Publicar la guía (docs `21-migrations-to-18.md`) junto con las release notes de 18.0.0.
+- Punto 3.8bis del plan: marcar como descartado (se mantiene el tema único M3).
 
-### 2. Smoke test visual playground completo
+### 4. Validación final
 
-La playground usa ahora `bootstrapApplication()` y M3 theming. Verificación visual pendiente (smoke ya ejecutado 21 abril — falta checklist exhaustivo):
-- Todos los inputs (text, combo, date, etc.)
-- Tables (paginación, scroll, filtros)
-- Forms con CRUD
-- Dark theme toggle
-- Layout manager (tabs, dialog, sidenav)
-- Gallery, extra-components
+- Smoke test exhaustivo en playground y quickstart: inputs, tablas (paginación, scroll, filtros), forms CRUD, dark theme, layout manager, gallery, extra-components.
+- Comprobar que la API se consume tanto con bootstrap NgModule como con `provideOntimizeWeb()`.
 
-### 3. Merge de la rama `theming/m3` a `migration/18.x.x`
+### 5. Release (orden)
 
-Tras validar el smoke-test completo, hacer merge de `theming/m3` a `migration/18.x.x` (commits `fdcb42da` → `1822c70b`).
+1. Framework: PR `migration/18.x.x` → `18.x.x` y release 18.0.0.
+2. Addons: peer dep `ontimize-web-ngx` a `^18.0.0`, PR `migration/18.x.x` → `18.x.x` y release de cada uno.
+3. Playground y quickstart a versiones finales; docs: merge de `18.x.x-develop`.
+
+### 6. No bloqueante (post-release)
+
+- Verificar tree-shaking de moment en un bundle real (4.3 fase D).
+- Migración Karma → Jest.
+- Revisión pixel a pixel de Oxygen contra Figma.
 
 ---
 
@@ -531,7 +537,8 @@ export PATH="$HOME/AppData/Local/nvs/node/20.18.3/x64:$PATH"
 # 1. Tests del framework
 cd c:/work/ontimize-web-ngx/18.x.x/ontimize-web-ngx
 npm test
-# → 2277 SUCCESS, 0 failures esperados
+# → 2279 SUCCESS, 0 failures esperados
+# Para acotar: npx ng test ontimize-web-ngx --no-watch --browsers ChromeHeadless --include='<glob>'
 
 # 2. Build completo del framework (incluye SCSS bundling, copy-files, gulp)
 npm run build
@@ -539,11 +546,11 @@ npm run build
 
 # 3. Generar tgz
 cd dist && npm pack
-# → ontimize-web-ngx-18.0.0-SNAPSHOT-0.tgz (~3.7 MB)
+# → ontimize-web-ngx-<version de package.json>.tgz (p. ej. ontimize-web-ngx-18.0.0-next.22.tgz)
 
 # 4. En playground: reinstalar y verificar
 cd c:/work/ontimize-web-ngx/18.x.x/ontimize-web-ngx-playground
-npm install --legacy-peer-deps
+npm install "../ontimize-web-ngx/dist/ontimize-web-ngx-<version>.tgz" --legacy-peer-deps
 npx ng build
 # → Build at: ... (0 errores esperados)
 
