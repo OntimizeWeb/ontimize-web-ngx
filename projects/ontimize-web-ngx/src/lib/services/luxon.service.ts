@@ -28,30 +28,39 @@ export class LuxonService {
   }
 
   parseDate(value: any, format?: string, locale?: string): any {
-    let result = '';
-    if (!locale) {
-      locale = this._locale;
-    }
-    let date: DateTime = null;
+    const date = this.toDateTime(value, locale || this._locale);
+    return date?.isValid ? date.toFormat(format || LuxonService.defaultFormat) : '';
+  }
+
+  /**
+   * Converts a timestamp, `Date`, Luxon `DateTime` or date string into a `DateTime`.
+   * Returns `null` for empty values and unsupported types.
+   */
+  private toDateTime(value: any, locale: string): DateTime | null {
     if (typeof value === 'number') {
-      date = DateTime.fromMillis(value, { locale });
-    } else if (value instanceof Date || DateTime.isDateTime(value)) {
-      date = value instanceof Date ? DateTime.fromJSDate(value) : value;
-      date = locale ? date.setLocale(locale) : date;
-    } else if (typeof value === 'string' && value.trim().length > 0) {
-      for (const candidate of LuxonService.DATE_FORMATS) {
-        const parsed = DateTime.fromFormat(value, candidate, { locale });
-        if (parsed.isValid) {
-          date = parsed;
-          break;
-        }
-      }
-      if (!date) {
-        date = DateTime.fromISO(value, { locale });
+      return DateTime.fromMillis(value, { locale });
+    }
+    if (value instanceof Date || DateTime.isDateTime(value)) {
+      const date = value instanceof Date ? DateTime.fromJSDate(value) : value;
+      return locale ? date.setLocale(locale) : date;
+    }
+    if (typeof value === 'string' && value.trim().length > 0) {
+      return this.parseString(value, locale);
+    }
+    return null;
+  }
+
+  /**
+   * Parses a date string with the first matching format of `DATE_FORMATS`, falling back to ISO 8601.
+   */
+  private parseString(value: string, locale: string): DateTime {
+    for (const candidate of LuxonService.DATE_FORMATS) {
+      const parsed = DateTime.fromFormat(value, candidate, { locale });
+      if (parsed.isValid) {
+        return parsed;
       }
     }
-    result = date?.isValid ? date.toFormat(format || LuxonService.defaultFormat) : '';
-    return result;
+    return DateTime.fromISO(value, { locale });
   }
 
   getLocale() {
