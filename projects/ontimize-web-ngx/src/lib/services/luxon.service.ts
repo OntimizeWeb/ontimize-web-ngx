@@ -35,7 +35,10 @@ export class LuxonService {
     let date: DateTime = null;
     if (typeof value === 'number') {
       date = DateTime.fromMillis(value, { locale });
-    } else {
+    } else if (value instanceof Date || DateTime.isDateTime(value)) {
+      date = value instanceof Date ? DateTime.fromJSDate(value) : value;
+      date = locale ? date.setLocale(locale) : date;
+    } else if (typeof value === 'string' && value.trim().length > 0) {
       for (const candidate of LuxonService.DATE_FORMATS) {
         const parsed = DateTime.fromFormat(value, candidate, { locale });
         if (parsed.isValid) {
