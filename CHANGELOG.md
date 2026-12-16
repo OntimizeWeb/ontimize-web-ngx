@@ -2,6 +2,9 @@
 ### Features
 * Integrated changes from versions **15.9.2**
 
+### Bug Fixes
+* **report-on-demand**: Restored the background color of the collapsible panel headers in the report on demand dialog. They used `--o-bg-background`, which in the current themes is almost identical to the panel surface, so they were no longer distinguishable.
+
 ## 18.0.0-next.21 (2026-09-24)
 
 ### Features

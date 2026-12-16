@@ -1,11 +1,11 @@
 @mixin report-on-demand($theme-or-color-config) {
   .report-on-demand-sidenav {
     .mat-expansion-panel {
-      border: 1px solid var(--o-bg-background);
+      border: 1px solid var(--o-bg-level-06);
     }
 
     .mat-expansion-panel-header {
-      background-color: var(--o-bg-background);
+      background-color: var(--o-bg-level-06);
     }
   }
 }
