@@ -1,4 +1,4 @@
-## 18.0.0 (2026-12-22)
+## 18.0.0 (2026-12-23)
 > [!NOTE]
 > First stable release for **Angular 18**. This entry summarizes the changes since version `15.9.2`; the detail of each pre-release is kept below, from `18.0.0-next.0` to `18.0.0-next.21`.
 > It includes the bug fixes of versions [15.9.1](#1591-2026-05-15) and [15.9.2](#1592-2026-10-27).
