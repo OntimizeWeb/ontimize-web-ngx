@@ -1808,9 +1808,11 @@ En `18.0.0-next.9` las clases compartidas de importancia se renombraron de `o-ac
 
 Precedencia del nombre accesible: `aria-label` explícito → `label` → `attr` → nombre del icono.
 
-### 19.3 `o-date-input`: `getValue()` respeta `value-type` y comportamiento con valores no válidos
+### 19.3 `o-date-input`: `getValue()` devuelve el valor almacenado y comportamiento con valores no válidos
 
-`getValue()` devuelve ahora el valor según el `value-type` configurado (`timestamp` → `number`, `date` → `Date`, `iso-8601` → string ISO, `string` → string formateado), en lugar de devolver siempre un `timestamp`. Además, mientras el campo contiene una fecha incompleta/no válida (p. ej. al borrar un dígito), `getValue()` devuelve `undefined`, por lo que los suscriptores a `valueChanges` dejan de recibir el valor anterior. Si tu código asumía que `o-date-input` siempre entregaba un `timestamp` numérico, ajústalo al `value-type` declarado.
+> Actualizado en `18.0.0-next.15`: `o-date-input` ya no sobrescribe `getValue()`.
+
+`getValue()` devuelve el valor almacenado tal cual, como el resto de inputs. En 15.x, si ese valor era un `Date`, lo convertía siempre en `timestamp`. El cambio afecta sobre todo a `value-type="date"`, que ahora entrega un `Date`. Además, mientras el campo contiene una fecha incompleta/no válida (p. ej. al borrar un dígito), `getValue()` devuelve `undefined`, por lo que los suscriptores a `valueChanges` dejan de recibir el valor anterior. Si tu código esperaba un número con `value-type="date"`, conviértelo con `getValue()?.getTime()`.
 
 ### 19.4 `o-table`: clase `empty-cell` según el contenido mostrado
 
@@ -1917,4 +1919,18 @@ Ejemplo funcional en la playground: `main/inputs/02.date` → "Opting into momen
 
 ### 20.6 `o-calendar` (ontimize-web-ngx-extra-components)
 
-Si usas `o-calendar` con `value-type="string"`, su input `value-format` (por defecto `'L'` de moment) ahora se interpreta con Luxon — cambió a `'D'`. Si lo habías personalizado, tradúcelo con la tabla de [20.2](#202-tabla-de-equivalencias-de-formato-moment--luxon). La integración de `o-calendar` con `angular-calendar` (renderizado del calendario en sí) sigue usando moment.js internamente sin cambios — no está afectada.
+Si usas `o-calendar` con `value-type="string"`, su input `value-format` ahora se interpreta con Luxon, pero su valor por defecto sigue siendo `'L'`, un token de moment que en Luxon significa número de mes. Indícalo siempre de forma explícita, por ejemplo `value-format="dd/MM/yyyy"`. Si ya lo habías personalizado, tradúcelo con la tabla de [20.2](#202-tabla-de-equivalencias-de-formato-moment--luxon). La integración de `o-calendar` con `angular-calendar` (renderizado del calendario en sí) sigue usando moment.js internamente sin cambios — no está afectada.
+
+## 21. `o-form`: el detalle se cierra tras guardar (desde 18.0.0-next.13)
+
+> ⚠️ **Breaking change**: tras una edición correcta, `o-form` cierra el detalle salvo que tenga `stay-in-record-after-edit="yes"`.
+
+En 15.x el input `stay-in-record-after-edit` (por defecto `no`) se ignoraba en los formularios con `editable-detail="yes"`, que también es el valor por defecto. En la práctica, casi todos los detalles se quedaban abiertos tras guardar. Para mantener ese comportamiento hay que pedirlo de forma explícita:
+
+```html
+<o-form entity="customer" keys="CUSTOMERID" stay-in-record-after-edit="yes">
+  ...
+</o-form>
+```
+
+No hay error de compilación ni de ejecución: el único síntoma es que la aplicación vuelve al listado después de guardar. La opción se configura formulario a formulario; `O_FORM_GLOBAL_CONFIG` no la incluye.
