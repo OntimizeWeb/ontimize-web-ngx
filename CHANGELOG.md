@@ -1,9 +1,105 @@
-## 18.0.0-next.22
+## 18.0.0 (2026-12-23)
+> [!NOTE]
+> First stable release for **Angular 18**. This entry summarizes the changes since version `15.9.2`; the detail of each pre-release is kept below, from `18.0.0-next.0` to `18.0.0-next.21`.
+> It includes the bug fixes of versions [15.9.1](#1591-2026-05-15) and [15.9.2](#1592-2026-10-27).
+
+> [!IMPORTANT]
+> This version contains breaking changes. Read the migration guide before updating from version 15:
+> 👉 [MIGRATION_GUIDE.md](https://github.com/OntimizeWeb/ontimize-web-ngx/blob/18.x.x/MIGRATION_GUIDE.md)
+>
+> The Ontimize Web add-ons must also be updated to their Angular 18 version.
+
 ### Features
-* Integrated changes from versions **15.9.2**
+* **Angular 18**: Migration to Angular 18.2, Angular Material 18.2 and TypeScript 5.5 ([#2110](https://github.com/OntimizeWeb/ontimize-web-ngx/pull/2110), [#2111](https://github.com/OntimizeWeb/ontimize-web-ngx/pull/2111), [#2112](https://github.com/OntimizeWeb/ontimize-web-ngx/pull/2112))
+* **standalone**:
+  * All the components, directives and pipes are now standalone and can be imported directly.
+  * New `provideOntimizeWeb()` function to configure the framework in applications started with `bootstrapApplication()`.
+  * New functional guards `authGuard`, `permissionsGuard` and `canActivateFormLayoutChildGuard`.
+* **theming**:
+  * Native Material 3 theming. `o-mat-light-theme` and `o-mat-dark-theme` generate all the Material tokens from the palettes of the application, and accept `primary`, `tertiary`, `neutral`, `typography` and `density`.
+  * New `oxygen` theme.
+  * New `--o-*` CSS custom properties for foreground, background and font family, which can be overridden at runtime.
+  * New mixins `ontimize-theme-density`, `ontimize-theme-density-extended` (density scales from 0 to -5) and `ontimize-neutral-surfaces`.
+  * New CSS utility classes `o-flex-*`, `o-flex-col-*`, `o-layout-align-*` and `o-gap-*`, which replace flex-layout.
+* **icons**: Migration from Material Icons to Material Symbols Outlined.
+* **dates**: [Luxon](https://moment.github.io/luxon/) is now the default date engine. New `LuxonService`, `oLuxon` pipe and `OntimizeLuxonDateAdapter`. Use `provideODateAdapter('moment')` to keep using moment.js, in the whole application or in part of it.
+* **Actions appearance**:
+  * **o-button**: New inputs `variant`, `importance` and `aria-label`.
+  * **o-form, o-table, o-list, o-grid, o-tree**: New input `action-styles` to configure the variant, importance and label of the built-in actions.
+  * New injection token `O_ACTION_STYLES_CONFIG` and `provideOActionStyles()` function to configure them for the whole application.
+* **inputs**:
+  * The input components can be used outside `o-form`, with `[formControl]` or `ngModel`.
+  * New `subscriptSizing` option in `O_INPUTS_OPTIONS` to configure it for the whole application.
+* **o-form**:
+  * New inputs `insert-function`, `update-function`, `delete-function` and `query-function` to replace the data service call of each operation.
+  * New outputs `onLoadError`, `onInsertError`, `onUpdateError` and `onDeleteError`. The default error dialog is not shown when the corresponding output has a listener.
+  * New input `show-back-button` to control the visibility of the back button in the toolbar.
+* **o-combo, o-list-picker, o-radio**: New input `initial-filter-function`.
+* **o-table, o-list, o-grid**: New input `no-results-message` and new `#noResultsTemplate` template to customize the message shown when there are no results.
+* **o-table, o-form**: `show-buttons-text` and `show-header-actions-text` can be configured globally with `O_TABLE_GLOBAL_CONFIG` and `O_FORM_GLOBAL_CONFIG`. Both tokens also accept an `Observable`, to change the configuration at runtime.
+* **o-list**: New input `scroll-to-top-button`. Closes [#2121](https://github.com/OntimizeWeb/ontimize-web-ngx/issues/2121)
+* **o-list, o-grid**: The skeleton is only shown when loading takes more than 300ms, as in `o-table`. Closes [#2120](https://github.com/OntimizeWeb/ontimize-web-ngx/issues/2120)
+* **o-list, o-grid**: New `O_LIST_GLOBAL_CONFIG` and `O_GRID_GLOBAL_CONFIG` injection tokens to configure the loading skeleton for the whole application, as `O_TABLE_GLOBAL_CONFIG` already did for `o-table`: `loading.threshold` is the time in milliseconds before the skeleton appears and `loading.minVisible` the minimum time it stays visible.
+* **o-filter-builder**: The `target` input can change at runtime.
+* **o-app-layout, o-app-sidenav**: New `MenuSection` menu entry (`type: 'section'`) to group root menu entries under a title.
+* **testing**: New input `data-testid` in inputs, buttons, data components and menus, to identify the elements in E2E tests. By default it takes the value of `attr`.
 
 ### Bug Fixes
-* **report-on-demand**: Restored the background color of the collapsible panel headers in the report on demand dialog. They used `--o-bg-background`, which in the current themes is almost identical to the panel surface, so they were no longer distinguishable.
+* **o-form**: Fixed the confirmation to discard changes being shown when closing the detail after a successful update.
+* **o-text-input, o-hour-input, o-time-input**: Fixed the components not being unregistered from the form when they are destroyed.
+* **o-date-input**: Fixed the previous date still being displayed after setting the value to `null` or `undefined`.
+* **o-file-input**: Fixed the file selector opening twice when clicking on the label.
+* **o-table**:
+  * Fixed the sort indicators being lost when virtual scroll is enabled or disabled at runtime.
+  * Fixed an error when changing page while the previous page is still loading.
+  * The `empty-cell` class is now applied according to the displayed content instead of the raw value.
+* **accessibility**:
+  * **o-card-menu-item**: Cards without button text can be focused and activated with Enter and Space.
+  * **o-table**: The edit and detail cells (`editButtonInRow` / `detailButtonInRow`) are native buttons, so they can be used with the keyboard. The quick filter and the inputs of the time cell editor have an accessible name.
+  * **o-date-input**: With the text input disabled, Enter opens the calendar.
+* Fixes for applications already using `18.0.0-next.21`:
+  * **LuxonService**: `parseDate()` now accepts `Date` and Luxon `DateTime` values, and no longer fails with empty values.
+  * **report-on-demand**: Restored the background color of the collapsible panel headers in the report on demand dialog.
+
+### Breaking Changes
+* **dependencies**:
+  * Angular 18.2 and Node.js 20 or higher are required.
+  * `@angular/flex-layout` is no longer a dependency. Replace the `fxLayout`, `fxFlex`, `fxLayoutAlign`... attributes with the `o-flex-*` and `o-layout-align-*` CSS classes, or install the library in your application.
+  * `@angular/material-luxon-adapter` and `luxon` are new peer dependencies.
+* **theming**:
+  * `o-mat-light-theme` and `o-mat-dark-theme` receive a single configuration map with Material 3 palettes. The `$accent` and `$warn` parameters have been removed.
+
+    **Before**:
+    ```scss
+    $theme: ontimize-style.o-mat-light-theme($primary, $accent, $warn);
+    ```
+
+    **Now**:
+    ```scss
+    $theme: ontimize-style.o-mat-light-theme((
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+      density: -2
+    ));
+    ```
+  * Removed `ontimize-style-v8.scss` and the themes `ontimize.scss`, `fashion.scss` and `ontimize-black-yellow.scss`. Use `ontimize-style.scss` with the `oxygen` or `ontimize-blue` theme, or with your own palette.
+  * The default font is now Noto Sans instead of Poppins.
+* **icons**:
+  * The application must load the Material Symbols Outlined font in `index.html`.
+  * Most of the `ontimize:*` SVG icons have been removed. Replace `<mat-icon svgIcon="ontimize:menu">` with `<mat-icon>menu</mat-icon>`. Only `CSV`, `EXCEL`, `HTML`, `ILS`, `KRW`, `LIR`, `PDF` and `sort_by_alpha*` are kept.
+* **dates**: Custom date formats must use Luxon tokens (for example, `dd/MM/yyyy` instead of `DD/MM/YYYY`), and `date-class` functions receive a Luxon `DateTime`, unless `provideODateAdapter('moment')` is used.
+* **o-daterange-legacy-input**: Removed. Use `o-daterange-input` instead.
+* **o-date-input**: `getValue()` returns the stored value. It no longer converts `Date` values to a timestamp.
+* **o-form**:
+  * `editable-detail` no longer forces the form to stay in the record after an update, so by default the detail is closed. Set `stay-in-record-after-edit="yes"` to keep the previous behaviour.
+  * `query-fallback-function` is also called when the service returns an unsuccessful response, not only on HTTP errors.
+* **o-table, o-list, o-grid**: The `row-height` input has no effect. Use the `density` of the theme instead.
+* **Custom components**: The constructors of `OFormDataComponent`, `OFormServiceComponent` and `OBooleanFormDataComponent` no longer receive the form. Replace `super(form, elRef, injector)` with `super(elRef, injector)`.
+
+### Deprecations
+* **modules**: The component modules (`OFormModule`, `OTableModule`...) are deprecated. Import the standalone components instead.
+* **o-button**: The `type` and `color` inputs are deprecated. Use `variant` and `importance` instead.
+* **dates**: `MomentService`, the `oMoment` pipe and `OntimizeMomentDateAdapter` are deprecated. Use their Luxon equivalents.
 
 ## 18.0.0-next.21 (2026-09-24)
 
@@ -84,7 +180,7 @@
 * **o-list**: Removed a stray `background-color` (`--o-bg-level-08`) and `border-radius` on `.o-list-skeleton-item`. Real `mat-list-item`s render with a transparent background, but the skeleton placeholder gave each row its own darker card-like background while its inner loader bars used the much lighter `--o-bg-level-04` — the bars rendered lighter than their own container, an inverted, mismatched look not shared by `o-table` / `o-grid`'s skeletons (which stay transparent). The list skeleton now matches the others.
 
 ## 18.0.0-next.10
-* **o-table / o-list / o-grid**: The `row-height` input (`small | medium | large`) no longer has any visual effect, and neither does the legacy `dense` attribute of `mat-list` / `mat-selection-list` (dropped by Material's MDC-based components). Row heights are now driven by the theme's **density**: set the `density` parameter of the theme factory (`o-mat-light-theme((density: -4))`) for the whole app, apply `ontimize-theme-density-extended(<scale>)` to a specific scope, or use Material's per-component density mixins (e.g. `mat.list-density(-3)`). The `row-height` input remains in the API so existing templates keep compiling, but it is inert and should be removed. See the migration guide (section 3.5).
+* **o-table / o-list / o-grid**: The `row-height` input (`small | medium | large`) no longer has any visual effect, and neither does the legacy `dense` attribute of `mat-list` / `mat-selection-list` (dropped by Material's MDC-based components). Row heights are now driven by the theme's **density**: set the `density` parameter of the theme factory (`o-mat-light-theme((density: -4))`) for the whole app, apply `ontimize-theme-density-extended(<scale>)` to a specific scope, or use Material's per-component density mixins (e.g. `mat.list-density(-3)`). The `row-height` input remains in the API so existing templates keep compiling, but it is inert and should be removed. See the migration guide (section 3.10).
 
 ### Bug Fixes
 * **o-app-sidenav**: Nested menu items (open state) now render their label text a size smaller than the root items, giving the level-1/level-2 hierarchy a visual cue beyond row height and indentation. `--mdc-list-list-item-label-text-size` is set to `var(--mat-sys-body-medium-size)` (0.875rem) for both nesting levels — level-1 and level-2 share this step, since Material's M3 type scale has no distinct token between it and the root's `body-large`; the two levels remain visually distinct via row height (36px / 32px), icon size (24px / 20px) and indentation. Being `rem`-relative, it also scales with the density-driven root font-size (14px at density 0/-1/-2, ~12px at -3/-4/-5) instead of a fixed pixel value. Previously both levels inherited Material's `body-large` list-item default — the same size as the root items, with no text-size distinction at all. Also added `padding-right: 8px` to every open-state nav-list item.
@@ -102,7 +198,7 @@
 
 ### Breaking Changes
 * **`date-range-legacy`**: The already-deprecated `o-daterange-legacy-input` component (`ODateRangeLegacyInputComponent`, `ODateRangeLegacyInputModule`, the legacy directive/config) has been removed from the framework. Use `o-daterange-input` instead.
-* **icons** (retroactive note — the change itself shipped in `18.0.0-next.0`, it just wasn't called out): the Material Symbols Outlined migration shrank `assets/svg/ontimize-icon-set.svg` from ~45 icons down to 10 (`CSV`, `EXCEL`, `HTML`, `ILS`, `KRW`, `LIR`, `PDF`, `sort_by_alpha*`). Any app using `<mat-icon svgIcon="ontimize:X">` with one of the ~35 removed names (`menu`, `close`, `add`, `search`, `settings`, `delete`, `edit`, `save`, currency codes, etc.) silently renders an empty icon since `next.0`. Most removed names match a Material Symbols Outlined icon 1:1 — replace `svgIcon="ontimize:X"` with the default font icon (`<mat-icon>X</mat-icon>`). See the migration guide (section 3.2.bis) for the full list and the handful without a direct equivalent.
+* **icons** (retroactive note — the change itself shipped in `18.0.0-next.0`, it just wasn't called out): the Material Symbols Outlined migration shrank `assets/svg/ontimize-icon-set.svg` from ~45 icons down to 10 (`CSV`, `EXCEL`, `HTML`, `ILS`, `KRW`, `LIR`, `PDF`, `sort_by_alpha*`). Any app using `<mat-icon svgIcon="ontimize:X">` with one of the ~35 removed names (`menu`, `close`, `add`, `search`, `settings`, `delete`, `edit`, `save`, currency codes, etc.) silently renders an empty icon since `next.0`. Most removed names match a Material Symbols Outlined icon 1:1 — replace `svgIcon="ontimize:X"` with the default font icon (`<mat-icon>X</mat-icon>`). See the migration guide (section 3.7) for the full list and the handful without a direct equivalent.
 
 ## 18.0.0-next.9 (2026-07-03)
 ### Bug Fixes
@@ -140,6 +236,9 @@
 * **o-form-toolbar**: The built-in toolbar buttons (undo, refresh, insert, edit, delete, save, cancel and the confirm button) now honour the `variant` from `action-styles` / the global config too — not only the `importance` — in text mode (`show-header-actions-text`), via a per-variant `@switch` (outline → stroked, flat → flat, basic → basic, raised → raised). Filled variants route the importance to the container colour; icon-only mode keeps `mat-icon-button`. The toolbar gained `getActionVariant` / `getActionColor` / `getActionImportanceClassForVariant` helpers mirroring `AbstractOServiceComponent`. With this, every built-in action across `o-form` / `o-table` / `o-grid` / `o-list` supports both `variant` and `importance` (`o-tree`'s built-in buttons still honour `importance` only).
 * **action-hierarchy**: A `flat` action with `default` importance now renders as a neutral **dark** solid button (charcoal `#2C2A29` container with white label/icon by default) **kept dark in both light and dark themes**, instead of Material M3's default filled colour (which is the primary tone). The styling is applied through a dedicated `.o-action--filled-default` class and is recolourable via two CSS custom properties — `--o-action-filled-default-bg` and `--o-action-filled-default-fg` — set once at `:root` (they survive the dark theme, which re-emits the class under `.o-dark` with higher specificity; a direct `--mdc-filled-button-container-color` override would not). Only `flat` is neutralised: `fab` / `mini-fab` variants keep Material's default container, and the built-in floating insert FAB of `o-list` / `o-grid` keeps Material's default background too (its icon is still tinted by the action importance).
 * **inputs**: New `subscriptSizing` input on the input components (defined on `OFormDataComponent`, so available on `o-text-input`, `o-integer-input`, `o-real-input`, `o-date-input`, `o-combo`, `o-listpicker`, `o-currency-input`, `o-password-input`, `o-textarea-input`, etc.) and a matching `subscriptSizing` key in `OInputsOptions`. It maps to Angular Material's form-field `subscriptSizing`: `'fixed'` always reserves the vertical space for the hint/error line (default), while `'dynamic'` only occupies that space when a message is actually shown (useful for denser layouts). Resolution precedence: the per-input `subscriptSizing` value → `oInputsOptions.subscriptSizing` (e.g. provided globally) → default, which is `'dynamic'` when the input's `error-options` type is `lite` and `'fixed'` otherwise.
+* **o-form**: New output `onLoadError`, emitted with the raw error or the unsuccessful `ServiceResponse` when the query of the form data fails. The default error dialog is only shown when there is neither a listener for `onLoadError` nor a `query-fallback-function`.
+* **o-form**: New protected methods `postCorrectQuery(data)` and `postIncorrectQuery(result)`, which can be overridden to customise what the form does with the query result.
+* **o-form**: `query-fallback-function` is now also executed when the service answers with an unsuccessful response, not only on HTTP errors.
 
 ### Bug Fixes
 * **o-form-toolbar**: Fixed a malformed CSS class on the icon-only edit button (`o-form-toolbar-button-o-form-toolbar-button-edit` → `o-form-toolbar-button o-form-toolbar-button-edit`).
@@ -183,7 +282,7 @@
 
 ---
 
-## 18.0.0-next.4 (2025-05-21)
+## 18.0.0-next.4 (2026-05-21)
 ### Features
 * Integrated changes from versions **15.9.1**
 * **theming**: Added `ontimize-neutral-surfaces($theme)` mixin to the public API (`ontimize-style.scss`). Calling it after `ontimize-theme-styles()` enables "Clear SaSS" surface overrides: removes the primary-colour tint from elevated surfaces (`--mat-sys-surface-tint: transparent`), flattens elevated card shadows (`--mdc-elevated-card-container-elevation: 0`), sets neutral opacity-based dividers via `--mat-sys-outline-variant`, and fixes the slider inactive track so it stays visible without primary tint.
@@ -304,6 +403,17 @@
 * **theming**: dark mode tokens — M3 surface/background tokens adapt automatically to `$dark-theme`
 * **standalone**: add `provideOntimizeWeb()` to support `bootstrapApplication()` standalone bootstrap
 * **icons**: migrate from Material Icons (ligatura) to Material Symbols Outlined
+* **standalone**: all components, directives and pipes are standalone and can be imported directly
+* **guards**: functional guards `authGuard`, `permissionsGuard` and `canActivateFormLayoutChildGuard`
+* **forms**: typed forms, `FormGroup` / `FormControl` instead of `UntypedFormGroup` / `UntypedFormControl`
+* **templates**: migrate all templates to the Angular control flow syntax (`@if` / `@for` / `@switch`)
+
+### BREAKING CHANGES
+* **angular**: requires Angular 18.2
+* **layout**: `@angular/flex-layout` is no longer a dependency. Replace its attributes (`fxLayout`, `fxFlex`…) with the `o-flex-*` and `o-layout-align-*` CSS classes
+
+### Deprecations
+* **modules**: `OntimizeWebModule` and the module of each component (`OFormModule`, `OTableModule`…) are deprecated. They still work as wrappers of the standalone components
 
 ### Bug Fixes
 * **o-button**: vertically center `mdc-button__label` content
